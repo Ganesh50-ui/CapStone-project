@@ -1,0 +1,37 @@
+[0:00 — HOOK]
+Hi everyone. Today, I want to show you ZenHabits. In our busy, fast-paced lives, keeping up with wellness habits and analyzing our sleep hygiene is difficult. ZenHabits is designed to make this easy, personalized, and secure.
+
+[0:20 — WHAT IT IS]
+ZenHabits is an intelligent, secure personal wellness and sleep concierge. It was built using the Google Agent Development Kit, or ADK, under the Concierge Agents track. It acts as a single coordinator that understands your wellness needs and acts on your behalf.
+
+[0:40 — SHOW THE BANNER]
+(show assets/cover_page_banner.png)
+As you can see from our cover banner, ZenHabits focuses on three pillars: daily habit tracking, sleep hygiene analysis, and robust security. Let's see how this works under the hood. (pause)
+
+[1:00 — ARCHITECTURE]
+(show assets/architecture_diagram.png)
+Let's take a look at the workflow architecture. The system is designed as a deterministic graph. When a user sends a query, it starts at the Security Checkpoint node. This node scrubs PII, blocks prompt injections, and logs audit data. If there is a security violation, it routes to the Security Failure node. If everything is clean, the query goes to our main Orchestrator agent.
+The Orchestrator uses Agent Tools to delegate tasks to specialized sub-agents. We have the Habit Planner for daily routines, and the Health Analyst for sleep tracking. Both sub-agents connect to a local FastMCP Server to read and write records.
+Finally, if the orchestrator plans to create a new habit or sleep log, it routes to a Human-in-the-Loop review node. This pauses the execution and waits for user confirmation before writing any changes. Once approved, or if no changes were needed, it flows to the final output node. (pause)
+
+[2:00 — LIVE DEMO]
+(switch to playground at localhost:18081)
+Now, let's see a live demonstration of ZenHabits in action inside the ADK playground.
+First, let's try a simple query. I'll type: "What mindfulness exercise can I do in 5 minutes?"
+(pause)
+You can see that the orchestrator routes this to the Habit Planner, which suggests a simple breathing exercise. Because we aren't creating a habit, it completes instantly and displays the suggestion.
+Now, let's create a new habit. I'll type: "Create a new habit called '10 min Breathing' to run Daily before 9 AM."
+(pause)
+Watch the screen. The workflow executes the security check, routes to the Habit Planner, and then pauses. We see a prompt asking for our confirmation: "ZenHabits requires your confirmation to execute... Do you approve?"
+I will type "yes" and submit.
+(pause)
+The system resumes, executes the MCP tool to write to our database, and returns a success confirmation.
+Finally, let's log sleep. I'll type: "Log my sleep for today: 7.5 hours, quality was Excellent."
+(pause)
+Once again, the Health Analyst processes the log, and the workflow pauses to ask for confirmation before saving it to our sleep logs database. I'll approve it. The sleep log is now saved.
+
+[3:00 — SECURITY & MCP]
+This secure flow is powered by our custom Security Checkpoint node, which scrubs email addresses and phone numbers automatically before the LLM sees them. The data persistence is handled by a custom FastMCP server running over stdio, which exposes tools to read and write JSON databases for both habits and sleep logs.
+
+[3:30 — IMPACT / CLOSE]
+ZenHabits shows how easy and secure daily wellness tracking can be when using a multi-agent system. By combining flexible LLM sub-agents with strict graph routing and human confirmation gates, we protect user privacy while automating daily health goals. Thank you for watching!
